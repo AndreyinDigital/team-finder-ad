@@ -58,6 +58,10 @@
         </div>
     </div>
 
+    <h3>Навыки</h3>
+    <div id="profile-skills">{% for skill in user.skills.all %}<span class="skill-chip">{{ skill.name }} {% if request.user.id == user.id %}<button type="button" data-skill="{{ skill.id }}" aria-label="Удалить навык">×</button>{% endif %}</span> {% empty %}<span>Навыки пока не добавлены.</span>{% endfor %}</div>
+    {% if request.user.id == user.id %}<form id="profile-skill-form">{% csrf_token %}<input name="name" maxlength="100" list="skill-options" placeholder="Название навыка" required><datalist id="skill-options">{% for skill in all_skills %}<option value="{{ skill.name }}">{% endfor %}</datalist><button type="submit">Добавить навык</button></form>
+    <script>document.getElementById('profile-skill-form').addEventListener('submit', async e => { e.preventDefault(); const r=await fetch('/users/skills/add/', {method:'POST',body:new FormData(e.target)}); if(r.ok) location.reload(); }); document.getElementById('profile-skills').addEventListener('click', async e => {if(!e.target.dataset.skill)return; const body=new FormData(document.getElementById('profile-skill-form')); const r=await fetch('/users/skills/'+e.target.dataset.skill+'/remove/',{method:'POST',body}); if(r.ok) location.reload();});</script>{% endif %}
     <h3>Проекты ({{ user.owned_projects.all|length }})</h3>
 
     <div class="collapsed-project-grid">

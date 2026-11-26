@@ -50,16 +50,7 @@
                 {% endif %}
         </div>
         <div class="project-actions">
-            {% if user.is_authenticated %}
-            <button
-                    class="black-button project-fav-icon {% if project in user.favorites.all %}favorite{% else %}not-favorite{% endif %}"
-                    data-project-id="{{ project.id }}"
-                    data-fav="{% if project in user.favorites.all %}true{% else %}false{% endif %}"
-                    title="Добавить в избранное"
-            >
-                {% include 'includes/svg/heart.html' %}
-            </button>
-            {% endif %}
+            {% if request.user.is_authenticated %}<button type="button" class="project-fav-icon {% if project in request.user.favorites.all %}favorite{% else %}not-favorite{% endif %}" data-project-id="{{ project.id }}" data-fav="{% if project in request.user.favorites.all %}true{% else %}false{% endif %}" aria-label="Избранное">{% include 'includes/svg/heart.html' %}</button>{% endif %}
             <a href="#"
                class="black-button black-button-share share-button"
                data-url="/projects/{{ project.id }}">
@@ -76,7 +67,7 @@
                     </button>
                 {% endif %}
             {% else %}
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and project.status == "open" %}
                     <button id="participate-btn" class="black-button"
                             data-project="{{ project.id }}"
                             data-user-id="{{ request.user.id }}"
@@ -95,6 +86,7 @@
 
     </div>
 
+    {% include 'includes/project-fav-toggle.js' %}
     <div class="project-participants-card">
     <h3>Участники проекта (<span id="participants-count" style="display:inline">{{ project.participants.all|length }}</span>)</h3>
     <div id="participants-list" class="participants-list">
@@ -119,7 +111,6 @@
         {% endfor %}
         </div>
     </div>
-    {% include 'includes/project-fav-toggle.js' %}
 </div>
 {% endblock %}
 {% endwith %}

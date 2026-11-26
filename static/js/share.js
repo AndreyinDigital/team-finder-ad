@@ -1,5 +1,3 @@
-// Global share button handler
-// Works for any element with class="share-button" and optional data-url attribute
 
 document.addEventListener("click", function (e) {
   const btn = e.target.closest(".share-button");
@@ -11,6 +9,10 @@ document.addEventListener("click", function (e) {
     ? window.location.origin + btn.dataset.url
     : window.location.href;
 
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    fallbackCopyTextToClipboard(url);
+    return;
+  }
   navigator.clipboard
     .writeText(url)
     .then(() => {

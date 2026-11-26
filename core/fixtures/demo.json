@@ -1,0 +1,125 @@
+[
+{
+  "model": "core.skill",
+  "pk": 1,
+  "fields": {
+    "name": "Python"
+  }
+},
+{
+  "model": "core.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$P9iH5kBr40dZeuboKWeLh9$pPFMBkfxfjkm2EmJvbu7pKwovMILGKSas/D6sjyJ5/4=",
+    "last_login": "2026-11-26T11:07:58.962Z",
+    "is_superuser": false,
+    "email": "anna@example.test",
+    "name": "Анна",
+    "surname": "Иванова",
+    "avatar": "",
+    "about": "",
+    "phone": "",
+    "github_url": "",
+    "date_joined": "2026-11-26T11:02:44.829Z",
+    "is_active": true,
+    "is_staff": false,
+    "groups": [],
+    "user_permissions": [],
+    "skills": [
+      1
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$RpFhnM881l18g0LW5IyIlO$Mc9KmaiCVjvDaxuTgyOqFkPwFAmAtsaVpSKJKbm1NH0=",
+    "last_login": "2026-11-26T11:07:59.085Z",
+    "is_superuser": false,
+    "email": "boris@example.test",
+    "name": "Борис",
+    "surname": "Петров",
+    "avatar": "",
+    "about": "",
+    "phone": "",
+    "github_url": "",
+    "date_joined": "2026-11-26T11:02:44.834Z",
+    "is_active": true,
+    "is_staff": false,
+    "groups": [],
+    "user_permissions": [],
+    "skills": []
+  }
+},
+{
+  "model": "core.project",
+  "pk": 1,
+  "fields": {
+    "name": "Планировщик задач",
+    "description": "Приложение для организации задач команды.",
+    "github_url": "",
+    "status": "open",
+    "owner": 1,
+    "created_at": "2026-11-26T11:02:44.971Z",
+    "participants": [
+      1
+    ],
+    "favorites": [
+      1
+    ],
+    "skills": []
+  }
+},
+{
+  "model": "core.project",
+  "pk": 2,
+  "fields": {
+    "name": "Каталог книг",
+    "description": "Сервис для обмена рекомендациями книг.",
+    "github_url": "",
+    "status": "open",
+    "owner": 2,
+    "created_at": "2026-11-26T11:02:44.976Z",
+    "participants": [
+      2
+    ],
+    "favorites": [],
+    "skills": []
+  }
+},
+{
+  "model": "core.project",
+  "pk": 3,
+  "fields": {
+    "name": "Совместная доска",
+    "description": "Тестовый проект для локальной проверки.",
+    "github_url": "",
+    "status": "open",
+    "owner": 1,
+    "created_at": "2026-11-26T11:07:58.992Z",
+    "participants": [
+      1
+    ],
+    "favorites": [],
+    "skills": []
+  }
+},
+{
+  "model": "core.project",
+  "pk": 4,
+  "fields": {
+    "name": "Дневник чтения",
+    "description": "Тестовый проект для локальной проверки.",
+    "github_url": "",
+    "status": "open",
+    "owner": 2,
+    "created_at": "2026-11-26T11:07:59.092Z",
+    "participants": [
+      2
+    ],
+    "favorites": [],
+    "skills": []
+  }
+}
+]

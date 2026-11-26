@@ -1,0 +1,6 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Страницы" style="margin: 2rem 0">
+{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if active_filter %}&amp;filter={{ active_filter|urlencode }}{% endif %}">Назад</a>{% endif %}
+ Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if active_filter %}&amp;filter={{ active_filter|urlencode }}{% endif %}">Вперёд</a>{% endif %}
+</nav>{% endif %}
