@@ -5,17 +5,18 @@ from decouple import config
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-
 SECRET_KEY = config("DJANGO_SECRET_KEY")
 
 DEBUG = config("DJANGO_DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config("ALLOWED_HOSTS", default="localhost,127.0.0.1,testserver").split(",")
+    if host.strip()
+]
 AUTH_USER_MODEL = "core.User"
 LOGIN_URL = "/users/login/"
 LOGIN_REDIRECT_URL = "/projects/list"
-
-
 
 
 INSTALLED_APPS = [
@@ -58,9 +59,6 @@ TEMPLATES = [
 WSGI_APPLICATION = "team_finder.wsgi.application"
 
 
-
-
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -71,9 +69,6 @@ DATABASES = {
         "PORT": config("POSTGRES_PORT", default=5432, cast=int),
     }
 }
-
-
-
 
 
 AUTH_PASSWORD_VALIDATORS = []
@@ -96,8 +91,6 @@ if not DEBUG:
     )
 
 
-
-
 LANGUAGE_CODE = "ru"
 
 TIME_ZONE = "Europe/Moscow"
@@ -107,17 +100,12 @@ USE_I18N = True
 USE_TZ = True
 
 
-
-
-
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
-
-
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

@@ -13,7 +13,7 @@ pip install -r requirements.txt
 cp .env_example .env
 ```
 
-В `.env` задайте собственный `DJANGO_SECRET_KEY` и пароль PostgreSQL. Значение `TASK_VERSION=1` выбирает шаблоны варианта 1; порт базы по умолчанию — 5436. Если порт занят, измените его в `.env` и в левой части проброса портов в `docker-compose.yml`.
+В `.env` задайте собственный `DJANGO_SECRET_KEY` и пароль PostgreSQL. В `ALLOWED_HOSTS` перечислите разрешённые адреса через запятую. Значение `TASK_VERSION=1` выбирает шаблоны варианта 1; порт базы по умолчанию — 5436. Если порт занят, измените его в `.env` и в левой части проброса портов в `docker-compose.yml`.
 
 ```bash
 docker compose up -d
