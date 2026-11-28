@@ -35,4 +35,7 @@ urlpatterns = [
     path("projects/<int:pk>/toggle-favorite/", views.toggle_favorite),
     path("projects/<int:pk>/skills/add/", views.skill_add),
     path("projects/<int:pk>/skills/<int:skill_id>/remove/", views.skill_remove),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

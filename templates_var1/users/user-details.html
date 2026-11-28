@@ -70,9 +70,9 @@
             <div class="collapsed-project-card-header">
                 <h4><a href="/projects/{{ project.id }}">{{ project.name }}</a></h4>
                 <span class="project-status-black">
-                    {% if project.status == "open" %}
+                    {% if project.is_open %}
                         Открыт
-                    {% elif project.status == "closed" %}
+                    {% elif project.is_closed %}
                         Закрыт
                     {% else %}
                         {{ project.status }}

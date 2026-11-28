@@ -28,9 +28,9 @@
             </a>
             <div class="project-card-header-right">
                 <span class="project-status-black">
-                    {% if project.status == "open" %}
+                    {% if project.is_open %}
                         Открыт
-                    {% elif project.status == "closed" %}
+                    {% elif project.is_closed %}
                         Закрыт
                     {% else %}
                         {{ project.status }}
@@ -61,7 +61,7 @@
                     {% include 'includes/svg/pen.html' %}
                     Редактировать
                 </a>
-                {% if project.status == "open" %}
+                {% if project.is_open %}
                     <button class="black-button" id="complete-project-btn" data-id="{{ project.id }}">
                         Завершить проект
                     </button>

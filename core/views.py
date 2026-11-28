@@ -9,24 +9,29 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
-from .forms import LoginForm, ProfileForm, ProjectForm, RegisterForm
+from .constants import FIRST_PAGE, ITEMS_PER_PAGE, SKILL_SEARCH_LIMIT, USER_FILTERS
+from .forms import LoginForm, ProfileForm, ProjectForm, RegisterForm, SkillNameForm
 from .models import Project, Skill, User
 
 
+def paginate(queryset, page_number):
+    return Paginator(queryset, ITEMS_PER_PAGE).get_page(page_number)
+
+
 def register(request):
-    form = RegisterForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("users:login")
-    return render(request, "users/register.html", {"form": form})
+    form = RegisterForm(request.POST if request.method == "POST" else None)
+    if not form.is_valid():
+        return render(request, "users/register.html", {"form": form})
+    form.save()
+    return redirect("users:login")
 
 
 def sign_in(request):
-    form = LoginForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        login(request, form.user)
-        return redirect("/projects/list")
-    return render(request, "users/login.html", {"form": form})
+    form = LoginForm(request.POST if request.method == "POST" else None)
+    if not form.is_valid():
+        return render(request, "users/login.html", {"form": form})
+    login(request, form.user)
+    return redirect("/projects/list")
 
 
 @require_POST
@@ -37,47 +42,49 @@ def sign_out(request):
 
 @login_required
 def edit_profile(request):
-    form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("user_detail", pk=request.user.pk)
-    return render(request, "users/edit_profile.html", {"form": form, "user": request.user})
+    form = ProfileForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        instance=request.user,
+    )
+    if not form.is_valid():
+        return render(
+            request, "users/edit_profile.html", {"form": form, "user": request.user}
+        )
+    form.save()
+    return redirect("user_detail", pk=request.user.pk)
 
 
 @login_required
 def change_password(request):
-    form = PasswordChangeForm(request.user, request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        update_session_auth_hash(request, user)
-        return redirect("user_detail", pk=user.pk)
-    return render(request, "users/change_password.html", {"form": form})
+    form = PasswordChangeForm(
+        request.user, request.POST if request.method == "POST" else None
+    )
+    if not form.is_valid():
+        return render(request, "users/change_password.html", {"form": form})
+    user = form.save()
+    update_session_auth_hash(request, user)
+    return redirect("user_detail", pk=user.pk)
 
 
 def user_detail(request, pk):
     return render(
         request,
         "users/user-details.html",
-        {"user": get_object_or_404(User, pk=pk), "all_skills": Skill.objects.order_by("name")},
+        {"user": get_object_or_404(User, pk=pk), "all_skills": Skill.objects.all()},
     )
 
 
 def user_list(request):
-    users = User.objects.filter(is_active=True).order_by("-date_joined", "-pk")
+    users = User.objects.filter(is_active=True)
     current = request.GET.get("filter", "")
-    if request.user.is_authenticated:
-        filters = {
-            "owners-of-favorite-projects": {"owned_projects__favorites": request.user},
-            "owners-of-participating-projects": {"owned_projects__participants": request.user},
-            "interested-in-my-projects": {"favorites__owner": request.user},
-            "participants-of-my-projects": {"participating_projects__owner": request.user},
-        }
-        if current in filters:
-            users = users.filter(**filters[current]).distinct()
+    if request.user.is_authenticated and current in USER_FILTERS:
+        lookup, _ = USER_FILTERS[current]
+        users = users.filter(**{lookup: request.user}).distinct()
     skill = request.GET.get("skill", "")
     if skill:
         users = users.filter(skills__name=skill)
-    page = Paginator(users, 12).get_page(request.GET.get("page"))
+    page = paginate(users, request.GET.get("page", FIRST_PAGE))
     return render(
         request,
         "users/participants.html",
@@ -85,7 +92,8 @@ def user_list(request):
             "participants": page,
             "page_obj": page,
             "active_filter": current,
-            "skills": Skill.objects.order_by("name"),
+            "user_filters": [(key, label) for key, (_, label) in USER_FILTERS.items()],
+            "skills": Skill.objects.all(),
             "selected_skill": skill,
         },
     )
@@ -93,18 +101,20 @@ def user_list(request):
 
 @ensure_csrf_cookie
 def project_list(request):
-    projects = Project.objects.filter(status="open").select_related("owner")
+    projects = Project.objects.filter(status=Project.Status.OPEN).select_related(
+        "owner"
+    )
     skill = request.GET.get("skill", "")
     if skill:
         projects = projects.filter(skills__name=skill)
-    page = Paginator(projects, 12).get_page(request.GET.get("page"))
+    page = paginate(projects, request.GET.get("page", FIRST_PAGE))
     return render(
         request,
         "projects/project_list.html",
         {
             "projects": page,
             "page_obj": page,
-            "skills": Skill.objects.order_by("name"),
+            "skills": Skill.objects.all(),
             "selected_skill": skill,
         },
     )
@@ -112,8 +122,10 @@ def project_list(request):
 
 @login_required
 def favorites(request):
-    page = Paginator(request.user.favorites.all(), 12).get_page(request.GET.get("page"))
-    return render(request, "projects/favorite_projects.html", {"projects": page, "page_obj": page})
+    page = paginate(request.user.favorites.all(), request.GET.get("page", FIRST_PAGE))
+    return render(
+        request, "projects/favorite_projects.html", {"projects": page, "page_obj": page}
+    )
 
 
 @ensure_csrf_cookie
@@ -130,15 +142,19 @@ def project_form(request, pk=None):
     project = get_object_or_404(Project, pk=pk) if pk else None
     if project and project.owner_id != request.user.id:
         return HttpResponseForbidden()
-    form = ProjectForm(request.POST or None, instance=project)
-    if request.method == "POST" and form.is_valid():
-        project = form.save(commit=False)
-        project.owner = request.user
-        project.save()
-        if pk is None:
-            project.participants.add(request.user)
-        return redirect("project_detail", pk=project.pk)
-    return render(request, "projects/create-project.html", {"form": form, "is_edit": bool(pk)})
+    form = ProjectForm(
+        request.POST if request.method == "POST" else None, instance=project
+    )
+    if not form.is_valid():
+        return render(
+            request, "projects/create-project.html", {"form": form, "is_edit": bool(pk)}
+        )
+    project = form.save(commit=False)
+    project.owner = request.user
+    project.save()
+    if pk is None:
+        project.participants.add(request.user)
+    return redirect("project_detail", pk=project.pk)
 
 
 @login_required
@@ -147,7 +163,7 @@ def complete(request, pk):
     project = get_object_or_404(Project, pk=pk)
     if project.owner_id != request.user.id:
         return HttpResponseForbidden()
-    project.status = "closed"
+    project.status = Project.Status.CLOSED
     project.save(update_fields=["status"])
     return JsonResponse({"status": "ok"})
 
@@ -156,7 +172,7 @@ def complete(request, pk):
 @require_POST
 def toggle_participate(request, pk):
     project = get_object_or_404(Project, pk=pk)
-    if project.owner_id == request.user.id or project.status != "open":
+    if project.owner_id == request.user.id or not project.is_open:
         return HttpResponseForbidden()
     exists = project.participants.filter(pk=request.user.pk).exists()
     if exists:
@@ -181,7 +197,11 @@ def toggle_favorite(request, pk):
 def skill_search(request):
     q = request.GET.get("q", "").strip()
     return JsonResponse(
-        list(Skill.objects.filter(name__icontains=q).order_by("name").values("id", "name")[:10]),
+        list(
+            Skill.objects.filter(name__icontains=q).values("id", "name")[
+                :SKILL_SEARCH_LIMIT
+            ]
+        ),
         safe=False,
     )
 
@@ -194,15 +214,17 @@ def skill_add(request, pk):
         return HttpResponseForbidden()
     try:
         data = json.loads(request.body)
+        if not isinstance(data, dict):
+            return HttpResponseBadRequest()
         if data.get("skill_id"):
             skill = get_object_or_404(Skill, pk=data["skill_id"])
         else:
-            name = data.get("name", "").strip()
-            if not name or len(name) > 100:
+            if not isinstance(data.get("name"), str):
                 return HttpResponseBadRequest()
-            skill = Skill.objects.filter(name__iexact=name).first() or Skill.objects.create(
-                name=name
-            )
+            form = SkillNameForm(data)
+            if not form.is_valid():
+                return HttpResponseBadRequest()
+            skill = form.get_or_create_skill()
     except (ValueError, TypeError):
         return HttpResponseBadRequest()
     project.skills.add(skill)
@@ -222,10 +244,10 @@ def skill_remove(request, pk, skill_id):
 @login_required
 @require_POST
 def user_skill_add(request):
-    name = request.POST.get("name", "").strip()
-    if not name or len(name) > 100:
+    form = SkillNameForm(request.POST)
+    if not form.is_valid():
         return HttpResponseBadRequest()
-    skill = Skill.objects.filter(name__iexact=name).first() or Skill.objects.create(name=name)
+    skill = form.get_or_create_skill()
     request.user.skills.add(skill)
     return JsonResponse({"id": skill.pk, "name": skill.name})
 

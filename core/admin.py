@@ -13,11 +13,29 @@ class CustomUserAdmin(UserAdmin):
         (None, {"fields": ("email", "password")}),
         (
             "Профиль",
-            {"fields": ("name", "surname", "avatar", "about", "phone", "github_url", "skills")},
+            {
+                "fields": (
+                    "name",
+                    "surname",
+                    "avatar",
+                    "about",
+                    "phone",
+                    "github_url",
+                    "skills",
+                )
+            },
         ),
         (
             "Права",
-            {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
+            {
+                "fields": (
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                    "groups",
+                    "user_permissions",
+                )
+            },
         ),
     )
     add_fieldsets = (
@@ -39,5 +57,17 @@ class CustomUserAdmin(UserAdmin):
     )
 
 
-admin.site.register(Project)
-admin.site.register(Skill)
+@admin.register(Project)
+class ProjectAdmin(admin.ModelAdmin):
+    list_display = ("name", "owner", "status", "created_at")
+    list_filter = ("status", "created_at")
+    list_select_related = ("owner",)
+    search_fields = ("name", "description", "owner__email")
+    autocomplete_fields = ("owner", "participants", "favorites", "skills")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(Skill)
+class SkillAdmin(admin.ModelAdmin):
+    list_display = ("name",)
+    search_fields = ("name",)
